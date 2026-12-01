@@ -74,7 +74,9 @@ body.home .app,body:not(.home) .home{display:none}
 .has-bg .feats .fi svg{width:26px;height:26px}
 .has-bg .foot{background:none;color:rgba(255,255,255,.72);border-top-color:rgba(255,255,255,.14)}
 .has-bg .stage{background:linear-gradient(rgba(14,10,8,.18),rgba(14,10,8,.18)),var(--bgimg) center/cover no-repeat}
-#opWrap[hidden]{display:none}
+#opWrap[hidden],#erWrap[hidden]{display:none}
+.bar[data-t=eraser] :is(#sws,#pColor,#pFont,#pBold,label:has(#pSize),label:has(#pWidth)){display:none}
+#erWrap{display:inline-flex;gap:8px 12px;flex-wrap:wrap;align-items:center}
 #opWrap input{width:110px;accent-color:var(--acc)}
 #opWrap output{min-width:38px;font-variant-numeric:tabular-nums;color:var(--ink)}
 .foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 20px;padding:16px max(4vw,16px);border-top:1px solid var(--line);font-size:13px;color:var(--mute)}
@@ -200,6 +202,7 @@ select{min-height:34px;border:1px solid var(--line);border-radius:7px;background
  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></symbol>
  <symbol id="i-ocr" viewBox="0 0 24 24"><path d="M4 8V5a1 1 0 011-1h3M16 4h3a1 1 0 011 1v3M20 16v3a1 1 0 01-1 1h-3M8 20H5a1 1 0 01-1-1v-3M8 9.5h8M8 12.5h8M8 15.5h5"/></symbol>
  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+ <symbol id="i-eraser" viewBox="0 0 24 24"><path d="M7 21h13M4.5 14.5l9-9a2 2 0 012.8 0l3.2 3.2a2 2 0 010 2.8L12 19H8.5z M9 10l5 5"/></symbol>
  <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></symbol>
 </svg>
 
@@ -258,6 +261,7 @@ select{min-height:34px;border:1px solid var(--line);border-radius:7px;background
     <button class="tool" data-tool="hl" title="Stabilo (H)"><svg class="i"><use href="#i-hl"/></svg><span>Stabilo</span></button>
     <button class="tool" data-tool="rect" title="Kotak (R)"><svg class="i"><use href="#i-rect"/></svg><span>Kotak</span></button>
     <button class="tool" data-tool="white" title="Tutup putih (W)"><svg class="i"><use href="#i-white"/></svg><span>Tutup putih</span></button>
+    <button class="tool" data-tool="eraser" title="Penghapus (E)"><svg class="i"><use href="#i-eraser"/></svg><span>Penghapus</span></button>
     <button class="tool" id="bImg" title="Sisipkan gambar"><svg class="i"><use href="#i-img"/></svg><span>Gambar</span></button>
     <button class="tool" id="bSign" title="Tanda tangan"><svg class="i"><use href="#i-sign"/></svg><span>Tanda tangan</span></button>
     <button class="tool" id="bOcr" title="OCR: ambil teks dari halaman"><svg class="i"><use href="#i-ocr"/></svg><span>OCR</span></button>
@@ -269,6 +273,7 @@ select{min-height:34px;border:1px solid var(--line);border-radius:7px;background
     <select id="pFont" aria-label="Jenis huruf" style="max-width:170px"></select>
     <button class="tg" id="pBold" aria-pressed="false" title="Tebal">B</button>
     <label>Garis <input type="number" id="pWidth" min="1" max="30" value="2"></label>
+    <span id="erWrap" hidden><label>Mode <select id="erMode" aria-label="Mode penghapus"><option value="part">Hapus goresan</option><option value="obj">Hapus objek utuh</option><option value="pdf">Hapus isi PDF (kuas putih)</option></select></label> <label>Ukuran <input type="number" id="erSize" min="2" max="120" value="16"></label></span>
     <label id="opWrap" hidden>Transparansi <input type="range" id="pOp" min="5" max="100" step="5" value="100" aria-label="Transparansi gambar"><output id="opV">100%</output></label>
     <span class="sep"></span>
     <button class="ic" id="bUndo" title="Batalkan (Ctrl+Z)" aria-label="Batalkan"><svg class="i"><use href="#i-undo"/></svg></button>
@@ -445,6 +450,7 @@ function drawOverlay(){
  if(sel>=0&&p.ann[sel]&&sel!==editing){const b=bbox(p.ann[sel]);const m=3/S;
   octx.setTransform(k,0,0,k,0,0);octx.lineWidth=1.2/S;octx.strokeStyle='#2b6cff';octx.setLineDash([5/S,4/S]);octx.strokeRect(b.x-m,b.y-m,b.w+2*m,b.h+2*m);octx.setLineDash([]);
   if(!p.ann[sel].p){const hs=9/S;octx.fillStyle='#fff';octx.fillRect(b.x+b.w+m-hs/2,b.y+b.h+m-hs/2,hs,hs);octx.strokeRect(b.x+b.w+m-hs/2,b.y+b.h+m-hs/2,hs,hs)}}
+ if(tool==='eraser'&&erPos){octx.setTransform(k,0,0,k,0,0);octx.setLineDash([]);octx.lineWidth=1.5/S;octx.fillStyle=$('#erMode').value==='pdf'?'rgba(255,255,255,.85)':'rgba(242,163,107,.18)';octx.strokeStyle='#c2551a';octx.beginPath();octx.arc(erPos[0],erPos[1],erR(),0,Math.PI*2);octx.fill();octx.stroke()}
  if(hoverLine&&!act&&ed.style.display!=='block'){const L=hoverLine;octx.setTransform(k,0,0,k,0,0);octx.fillStyle='rgba(43,108,255,.08)';octx.strokeStyle='rgba(43,108,255,.75)';octx.lineWidth=1/S;octx.setLineDash([]);
   const bx=lineBox(L);octx.fillRect(bx.x,bx.y,bx.w,bx.h);octx.strokeRect(bx.x,bx.y,bx.w,bx.h)}
  updUndo();
@@ -475,9 +481,9 @@ function refresh(){renderList();updPager();renderMain();drawThumbs()}
 function go(i){if(i<0||i>=pages.length||i===cur)return;commitText();cur=i;sel=-1;renderList();updPager();renderMain();drawThumbs()}
 
 /* ---------- tools & props ---------- */
-const hints={text:'Klik teks di PDF untuk langsung mengeditnya, atau klik area kosong untuk menulis teks baru.',pen:'Tarik untuk menggambar bebas.',hl:'Tarik di atas tulisan untuk menandainya.',rect:'Tarik untuk membuat kotak.',white:'Tarik untuk menutupi bagian halaman. Catatan: teks asli di bawahnya hanya tertutup secara visual.',select:'Klik teks di PDF untuk langsung mengeditnya. Klik objek untuk memilih, tarik untuk memindah.'};
-function setTool(t){commitText();tool=t;document.querySelectorAll('.tool[data-tool]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tool===t));
- oc.style.cursor=t==='select'?'default':t==='text'?'text':'crosshair';if(t!=='select'){sel=-1;drawOverlay()}$('#opWrap').hidden=true;
+const hints={text:'Klik teks di PDF untuk langsung mengeditnya, atau klik area kosong untuk menulis teks baru.',pen:'Tarik untuk menggambar bebas.',hl:'Tarik di atas tulisan untuk menandainya.',rect:'Tarik untuk membuat kotak.',eraser:'Tarik di atas coretan untuk menghapusnya. Ganti mode untuk menghapus objek utuh atau menghapus isi PDF.',white:'Tarik untuk menutupi bagian halaman. Catatan: teks asli di bawahnya hanya tertutup secara visual.',select:'Klik teks di PDF untuk langsung mengeditnya. Klik objek untuk memilih, tarik untuk memindah.'};
+function setTool(t){commitText();tool=t;document.querySelector('.bar').dataset.t=t;$('#erWrap').hidden=t!=='eraser';erPos=null;hoverLine=null;document.querySelectorAll('.tool[data-tool]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tool===t));
+ oc.style.cursor=t==='select'?'default':t==='text'?'text':t==='eraser'?'none':'crosshair';if(t!=='select'){sel=-1;drawOverlay()}$('#opWrap').hidden=true;
  const h=$('#hint');h.textContent=hints[t]||'';h.hidden=!hints[t];clearTimeout(h._t);h._t=setTimeout(()=>h.hidden=true,4500);renderSw()}
 document.querySelectorAll('.tool[data-tool]').forEach(b=>b.onclick=()=>setTool(b.dataset.tool));
 function curColor(){const a=selA();if(a&&a.c)return a.c;return tool==='hl'?st.hl:st.color}
@@ -518,6 +524,9 @@ oc.addEventListener('pointerdown',e=>{
   if(i<0){const L=lineAt(p,x,y);if(L){e.preventDefault();sel=-1;syncProps();startLineEdit(L);return}}
   const again=i>=0&&i===sel&&p.ann[i].t==='text';sel=i;if(i>=0){save();act={m:'move',a:p.ann[i],x,y,moved:false,clickEdit:again,idx:i}}
   syncProps();drawOverlay();return}
+ if(tool==='eraser'){save();const mode=$('#erMode').value;act={m:'erase',mode,px:x,py:y,changed:false};
+  if(mode==='pdf'){const a={t:'wb',c:'#ffffff',lw:erR()*2,p:[[+x.toFixed(1),+y.toFixed(1)]]};p.ann.push(a);act.a=a;act.changed=true}
+  else eraseSeg(p,x,y,x,y,act);erPos=[x,y];drawOverlay();return}
  if(tool==='text'){e.preventDefault();const i=hit(p,x,y);if(i>=0&&p.ann[i].t==='text'){openEditor(i);return}const L=i<0?lineAt(p,x,y):null;if(L)startLineEdit(L);else openEditor(-1,x,y);return}
  save();
  if(tool==='pen'||tool==='hl'){const a={t:tool,c:tool==='hl'?st.hl:st.color,lw:tool==='hl'?st.width*5:st.width,p:[[+x.toFixed(1),+y.toFixed(1)]]};p.ann.push(a);act={m:'draw',a}}
@@ -525,11 +534,13 @@ oc.addEventListener('pointerdown',e=>{
  drawOverlay();
 });
 oc.addEventListener('pointermove',e=>{
+ if(!act&&tool==='eraser'){erPos=pt(e);drawOverlay();return}
  if(!act){if((tool==='select'||tool==='text')&&e.pointerType!=='touch'){const p=pages[cur];if(!p)return;const[x,y]=pt(e);const L=hit(p,x,y)<0?lineAt(p,x,y):null;
    if(L!==hoverLine){hoverLine=L;oc.style.cursor=L?'text':(tool==='text'?'text':'default');drawOverlay()}}return}
  const[x,y]=pt(e);const a=act.a;
  if(act.m==='draw')a.p.push([+x.toFixed(1),+y.toFixed(1)]);
  else if(act.m==='box'){a.w=x-a.x;a.h=y-a.y}
+ else if(act.m==='erase'){erPos=[x,y];if(act.mode==='pdf')a.p.push([+x.toFixed(1),+y.toFixed(1)]);else eraseSeg(pages[cur],act.px,act.py,x,y,act);act.px=x;act.py=y}
  else if(act.m==='move'){const dx=x-act.x,dy=y-act.y;act.x=x;act.y=y;if(dx||dy)act.moved=true;if(a.p)a.p.forEach(q=>{q[0]+=dx;q[1]+=dy});else{a.x+=dx;a.y+=dy}}
  else if(act.m==='resize'){const o=act.o,b=act.b;const nw=Math.max(8,b.w+(x-act.x));
   if(a.t==='img'){a.w=nw;a.h=nw*o.h/o.w}else if(a.t==='text'){a.z=Math.max(5,+(o.z*nw/b.w).toFixed(1))}else{a.w=nw;a.h=Math.max(6,b.h+(y-act.y))}}
@@ -537,13 +548,38 @@ oc.addEventListener('pointermove',e=>{
 });
 function endAct(){
  if(!act)return;const a=act.a,p=pages[cur];
+ if(act.m==='erase'&&!act.changed)undo.pop();
+ if(act.m==='erase'&&act.changed)sel=-1;
  if(act.m==='box'){if(a.w<0){a.x+=a.w;a.w=-a.w}if(a.h<0){a.y+=a.h;a.h=-a.h}if(a.w<3||a.h<3){p.ann.pop();undo.pop()}}
  if(act.m==='move'&&!act.moved){undo.pop();if(act.clickEdit){const i=act.idx;act=null;openEditor(i);return}}
  if(act.m==='resize'&&a.t==='text')$('#pSize').value=Math.round(a.z);
  act=null;drawOverlay();drawThumbs(p);
 }
 oc.addEventListener('pointerup',endAct);oc.addEventListener('pointercancel',endAct);
-oc.addEventListener('pointerleave',()=>{if(hoverLine){hoverLine=null;drawOverlay()}});
+oc.addEventListener('pointerleave',()=>{if(hoverLine||erPos){hoverLine=null;erPos=null;drawOverlay()}});
+/* ---------- eraser ---------- */
+let erPos=null;
+const erR=()=>Math.max(1,Math.min(60,(+$('#erSize').value||16)/2));
+$('#erSize').onchange=e=>{e.target.value=Math.max(2,Math.min(120,+e.target.value||16))};
+function dSeg(px,py,ax,ay,bx,by){const dx=bx-ax,dy=by-ay,l=dx*dx+dy*dy;let t=l?((px-ax)*dx+(py-ay)*dy)/l:0;t=Math.max(0,Math.min(1,t));const qx=ax+t*dx-px,qy=ay+t*dy-py;return Math.sqrt(qx*qx+qy*qy)}
+function dens(pts,step){const o=[pts[0]];for(let i=1;i<pts.length;i++){const[a,b]=[pts[i-1],pts[i]];const d=Math.hypot(b[0]-a[0],b[1]-a[1]);const n=Math.floor(d/step);for(let j=1;j<=n;j++){const t=j/(n+1);o.push([+(a[0]+(b[0]-a[0])*t).toFixed(1),+(a[1]+(b[1]-a[1])*t).toFixed(1)])}o.push(b)}return o}
+function eraseSeg(p,ax,ay,bx,by,act){
+ const r=erR();let changed=false;const out=[];
+ for(const a of p.ann){
+  if(act.mode==='obj'){let touch;
+   if(a.p)touch=a.p.some((q,i)=>dSeg(q[0],q[1],ax,ay,bx,by)<r+a.lw/2||(i&&dSeg(ax,ay,a.p[i-1][0],a.p[i-1][1],q[0],q[1])<r+a.lw/2));
+   else{const b=bbox(a);const cx=Math.max(b.x,Math.min(bx,b.x+b.w)),cy=Math.max(b.y,Math.min(by,b.y+b.h));touch=Math.hypot(cx-bx,cy-by)<r}
+   if(touch){changed=true;continue}out.push(a);continue}
+  if(!a.p){out.push(a);continue}
+  const lim=r+a.lw/2,bb=bbox(a);
+  if(Math.max(ax,bx)<bb.x-lim||Math.min(ax,bx)>bb.x+bb.w+lim||Math.max(ay,by)<bb.y-lim||Math.min(ay,by)>bb.y+bb.h+lim){out.push(a);continue}
+  const pts=dens(a.p,Math.max(.5,Math.min(r,a.lw)/2));let grp=[],hitAny=false;const groups=[];
+  for(const q of pts){if(dSeg(q[0],q[1],ax,ay,bx,by)<lim){hitAny=true;if(grp.length)groups.push(grp);grp=[]}else grp.push(q)}
+  if(grp.length)groups.push(grp);
+  if(!hitAny){out.push(a);continue}
+  changed=true;for(const g of groups)if(g.length>1||a.p.length===1)out.push(Object.assign({},a,{p:g}))}
+ if(changed){p.ann.length=0;p.ann.push(...out);act.changed=true}}
+oc.addEventListener('contextmenu',e=>{if(tool==='eraser')e.preventDefault()});
 oc.addEventListener('dblclick',e=>{if(tool!=='select')return;const p=pages[cur];if(!p)return;const[x,y]=pt(e);const i=hit(p,x,y);if(i>=0&&p.ann[i].t==='text')openEditor(i)});
 
 /* ---------- click-to-edit original PDF text ---------- */
@@ -829,7 +865,7 @@ addEventListener('keydown',e=>{
  if(mod)return;
  if((e.key==='Delete'||e.key==='Backspace')&&sel>=0){e.preventDefault();delObj();return}
  if(e.key==='PageDown')go(cur+1);if(e.key==='PageUp')go(cur-1);
- const m={v:'select',t:'text',p:'pen',h:'hl',r:'rect',w:'white'}[e.key.toLowerCase()];if(m)setTool(m);
+ const m={v:'select',t:'text',p:'pen',h:'hl',r:'rect',w:'white',e:'eraser'}[e.key.toLowerCase()];if(m)setTool(m);
  if(e.key==='Escape'){sel=-1;drawOverlay();$('#mSign').classList.remove('on');ocrP.hidden=true}
 });
 let rz;new ResizeObserver(()=>{clearTimeout(rz);rz=setTimeout(renderMain,120)}).observe(stage);
